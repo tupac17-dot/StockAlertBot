@@ -1,298 +1,590 @@
 <!DOCTYPE html>
+
 <html lang="en">
-
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description"
-    content="StockAlertBot is an investor-friendly desktop assistant that screens watchlists, generates trading signals, and delivers calm, customizable alerts.">
-  <title>StockAlertBot | Investor-Ready Alerts & Insights</title>
-  <link rel="stylesheet" href="styles.css">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>StockAlertBot | Real-Time Stock Alerts for Active Traders</title>
+<meta content="Real-time stock alerts for active traders. StockAlertBot scans your watchlist, scores trend strength across timeframes, and sends smart alerts to desktop + Telegram with cooldowns to cut noise." name="description"/>
+<!-- Open Graph -->
+<meta content="website" property="og:type"/>
+<meta content="StockAlertBot | Real-Time Stock Alerts for Active Traders" property="og:title"/>
+<meta content="Scan your watchlist, score trend strength, and get smart desktop + Telegram alerts with de-duplication and cooldowns to reduce noise." property="og:description"/>
+<meta content="https://tupac17-dot.github.io/StockAlertBot/" property="og:url"/>
+<!-- TODO: Replace with a real hosted image (1200x630 recommended) -->
+<meta content="https://tupac17-dot.github.io/StockAlertBot/og-image.png" property="og:image"/>
+<!-- Twitter Card -->
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="StockAlertBot | Real-Time Stock Alerts for Active Traders" name="twitter:title"/>
+<meta content="Smart, throttled stock alerts to desktop + Telegram. Multi-timeframe scoring, de-duplication, cooldowns." name="twitter:description"/>
+<meta content="https://tupac17-dot.github.io/StockAlertBot/og-image.png" name="twitter:image"/>
+<style>
+    :root {
+      --bg: #070A12;
+      --card: rgba(255, 255, 255, 0.06);
+      --card-strong: rgba(255, 255, 255, 0.09);
+      --text: rgba(255, 255, 255, 0.92);
+      --muted: rgba(255, 255, 255, 0.68);
+      --muted2: rgba(255, 255, 255, 0.55);
+      --border: rgba(255, 255, 255, 0.10);
+      --accent: #6EE7F9;
+      --accent2: #A78BFA;
+      --good: #34D399;
+      --warn: #FBBF24;
+      --bad: #FB7185;
+
+      --radius: 16px;
+      --radius2: 22px;
+
+      --shadow: 0 20px 60px rgba(0, 0, 0, 0.40);
+      --shadow2: 0 10px 30px rgba(0, 0, 0, 0.28);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: radial-gradient(1200px 800px at 20% -10%, rgba(110, 231, 249, 0.18), transparent 60%),
+        radial-gradient(900px 700px at 85% 0%, rgba(167, 139, 250, 0.18), transparent 55%),
+        radial-gradient(900px 700px at 70% 100%, rgba(52, 211, 153, 0.10), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    .container { width: min(1100px, calc(100% - 40px)); margin: 0 auto; }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      background: rgba(7, 10, 18, 0.6);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      gap: 16px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      font-weight: 700;
+      background: linear-gradient(135deg, rgba(110, 231, 249, 0.25), rgba(167, 139, 250, 0.22));
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow2);
+    }
+
+    .brand-name { margin: 0; font-weight: 700; letter-spacing: 0.2px; }
+    .brand-tag { margin: 0; color: var(--muted2); font-size: 13px; }
+
+    .nav-links { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+    .nav-links a {
+      color: var(--muted);
+      font-size: 14px;
+      padding: 8px 10px;
+      border-radius: 10px;
+    }
+    .nav-links a:hover { background: rgba(255, 255, 255, 0.06); color: var(--text); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-weight: 650;
+      font-size: 14px;
+      box-shadow: none;
+      cursor: pointer;
+      transition: transform 140ms ease, background 140ms ease, border-color 140ms ease;
+      white-space: nowrap;
+    }
+    .btn:hover { transform: translateY(-1px); background: rgba(255, 255, 255, 0.08); border-color: rgba(255,255,255,0.16); }
+    .btn-primary {
+      background: linear-gradient(135deg, rgba(110, 231, 249, 0.25), rgba(167, 139, 250, 0.22));
+      border-color: rgba(255, 255, 255, 0.16);
+      box-shadow: var(--shadow2);
+    }
+    .btn-secondary { background: rgba(255, 255, 255, 0.04); }
+
+    main { padding-bottom: 80px; }
+
+    .hero {
+      padding: 56px 0 28px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      display: inline-flex;
+      gap: 10px;
+      align-items: center;
+      padding: 7px 10px;
+      border-radius: 999px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(30px, 4vw, 44px);
+      line-height: 1.12;
+      letter-spacing: -0.4px;
+    }
+
+    .hero-copy {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 16px;
+      max-width: 62ch;
+    }
+
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+    .hero-trust {
+      margin-top: 12px;
+      color: var(--muted2);
+      font-size: 13px;
+    }
+    .hero-trust a { text-decoration: underline; text-underline-offset: 3px; }
+
+    .hero-metrics {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .metric-title { margin: 0; color: var(--muted2); font-size: 13px; }
+    .metric-value { margin: 0; font-weight: 650; font-size: 14px; }
+
+    .hero-card {
+      padding: 18px;
+      border-radius: var(--radius2);
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.04));
+      box-shadow: var(--shadow);
+    }
+    .hero-card h2 { margin: 0 0 10px; font-size: 18px; letter-spacing: -0.2px; }
+    .hero-card ul { margin: 0; padding-left: 18px; color: var(--muted); }
+    .hero-card li { margin: 7px 0; }
+    .hero-card-footer { margin-top: 12px; color: var(--muted2); font-size: 12.5px; }
+
+    .section { padding: 44px 0; }
+    .section-heading { margin-bottom: 18px; }
+    .section-heading h2 { margin: 6px 0 8px; font-size: 28px; letter-spacing: -0.3px; }
+    .section-heading p { margin: 0; color: var(--muted); }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .feature-card {
+      padding: 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .feature-card h3 { margin: 0 0 8px; font-size: 16px; }
+    .feature-card p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    .workflow-steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .step {
+      padding: 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .step strong { display: block; margin-bottom: 6px; }
+    .step p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .price-card {
+      padding: 18px;
+      border-radius: var(--radius2);
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .price-card.featured {
+      background: linear-gradient(135deg, rgba(110, 231, 249, 0.18), rgba(167, 139, 250, 0.16));
+      border-color: rgba(255, 255, 255, 0.16);
+      box-shadow: var(--shadow2);
+    }
+    .price-card h3 { margin: 0 0 6px; }
+    .price { font-size: 30px; font-weight: 800; margin: 12px 0 6px; letter-spacing: -0.3px; }
+    .price-sub { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+    .price-card ul { margin: 0 0 14px; padding-left: 18px; color: var(--muted); }
+    .price-card li { margin: 7px 0; }
+    .price-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .reviews-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .review {
+      padding: 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .review p { margin: 0 0 10px; color: var(--muted); }
+    .review span { color: var(--muted2); font-size: 13px; }
+
+    .faq-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .faq {
+      padding: 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .faq h3 { margin: 0 0 8px; font-size: 16px; }
+    .faq p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    .contact-card {
+      padding: 18px;
+      border-radius: var(--radius2);
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .contact-card p { margin: 0; color: var(--muted); max-width: 70ch; }
+
+    .footer {
+      padding-top: 26px;
+      color: var(--muted2);
+      font-size: 13px;
+    }
+
+    @media (max-width: 980px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .hero-metrics { grid-template-columns: 1fr; }
+      .feature-grid { grid-template-columns: 1fr; }
+      .workflow-steps { grid-template-columns: 1fr; }
+      .pricing-grid { grid-template-columns: 1fr; }
+      .reviews-grid { grid-template-columns: 1fr; }
+      .faq-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
 </head>
-
 <body>
-  <header class="site-header">
-    <div class="container header-content">
-      <div class="brand">
-        <span class="brand-mark">SA</span>
-        <div>
-          <p class="brand-name">StockAlertBot</p>
-          <p class="brand-tag">Investor Assistant</p>
-        </div>
-      </div>
-      <nav class="nav-links">
-        <a href="#features">Features</a>
-        <a href="#workflow">Workflow</a>
-        <a href="#pricing">Pricing</a>
-        <a href="#reviews">Reviews</a>
-        <a href="#faq">FAQ</a>
-        <a href="#contact">Contact</a>
-      </nav>
-      <a class="btn btn-primary" href="#contact">Get Started</a>
-    </div>
-  </header>
-
-  <main>
-    <section class="hero">
-      <div class="container hero-grid">
-        <div>
-          <p class="eyebrow">Investor-ready market alerts</p>
-          <h1>All your watchlist signals. Calm, clear, and built for action.</h1>
-          <p class="hero-copy">
-            StockAlertBot scans your watchlist, scores trend strength, and delivers multi-channel alerts
-            so you never miss the moments that matter.
+<header class="site-header">
+<div class="container header-content">
+<div class="brand">
+<span class="brand-mark">SA</span>
+<div>
+<p class="brand-name">StockAlertBot</p>
+<p class="brand-tag">Active Trader Alerts</p>
+</div>
+</div>
+<nav class="nav-links">
+<a href="#features">Features</a>
+<a href="#workflow">Workflow</a>
+<a href="#pricing">Pricing</a>
+<a href="#reviews">Reviews</a>
+<a href="#faq">FAQ</a>
+<a href="#contact">Contact</a>
+</nav>
+<a class="btn btn-primary" href="https://github.com/tupac17-dot/StockAlertBot/releases/download/4.2.1/StockAlertBot-4.2.1.msi">
+        Download (Windows MSI)
+      </a>
+</div>
+</header>
+<main>
+<section class="hero">
+<div class="container hero-grid">
+<div>
+<p class="eyebrow">Multi-timeframe scoring + de-duplication + cooldowns (less noise, faster action)</p>
+<h1>Real-time stock alerts built for active traders.</h1>
+<p class="hero-copy">
+            StockAlertBot scans your watchlist, scores trend strength (trend + structure + volume),
+            and pushes actionable alerts to desktop + Telegram—without spam.
           </p>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="#contact">Request a Demo</a>
-            <a class="btn btn-secondary" href="#features">Explore Features</a>
-          </div>
-          <div class="hero-metrics">
-            <div>
-              <p class="metric-title">Signal intelligence</p>
-              <p class="metric-value">Trend + structure + volume</p>
-            </div>
-            <div>
-              <p class="metric-title">Alerts everywhere</p>
-              <p class="metric-value">GUI · Telegram · Windows tray</p>
-            </div>
-            <div>
-              <p class="metric-title">Investor modes</p>
-              <p class="metric-value">Daily Investor · Long-Term · AI</p>
-            </div>
-          </div>
-        </div>
-        <div class="hero-card">
-          <h2>What you get</h2>
-          <ul>
-            <li>Smart cooldowns to eliminate alert spam.</li>
-            <li>Daily digests with movers, errors, and health counts.</li>
-            <li>Portfolio alerts with sell-rule validation.</li>
-            <li>AI Console for scoped strategy guidance.</li>
-          </ul>
-          <div class="hero-card-footer">
-            <span>*To use AI “Connect to cloud or local AI via API.”</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="features" class="section">
-      <div class="container">
-        <div class="section-heading">
-          <p class="eyebrow">Core capabilities</p>
-          <h2>Everything you need to monitor, score, and act.</h2>
-          <p>Designed to keep your watchlist organized and your alerts actionable.</p>
-        </div>
-        <div class="feature-grid">
-          <article class="feature-card">
-            <h3>Signal Engine</h3>
-            <p>Multi-timeframe scoring with de-duplication and cooldown logic.</p>
-          </article>
-          <article class="feature-card">
-            <h3>Investor Modes</h3>
-            <p>Choose Daily Investor or Long-Term for calmer alert pacing.</p>
-          </article>
-          <article class="feature-card">
-            <h3>AI Console</h3>
-            <p>Ask for scoped recommendations and apply vetted proposals safely.</p>
-          </article>
-          <article class="feature-card">
-            <h3>Portfolio Alerts</h3>
-            <p>Validate profit targets, trailing stops, and risk rules with status tracking.</p>
-          </article>
-          <article class="feature-card">
-            <h3>Daily Digests</h3>
-            <p>Telegram summaries with movers, health metrics, and error insights.</p>
-          </article>
-          <article class="feature-card">
-            <h3>Watchlist Tools</h3>
-            <p>Import/export CSV, pause symbols, and personalize per-stock alerts.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section id="workflow" class="section alt">
-      <div class="container workflow">
-        <div>
-          <p class="eyebrow">How it works</p>
-          <h2>A daily workflow investors can trust.</h2>
-        </div>
-        <ol class="workflow-steps">
-          <li>
-            <h4>Curate your watchlist</h4>
-            <p>Add symbols, set personalization, and import from CSV.</p>
-          </li>
-          <li>
-            <h4>Choose a monitoring mode</h4>
-            <p>Select Daily Investor, Long-Term, or AI-tuned modes.</p>
-          </li>
-          <li>
-            <h4>Receive multi-channel alerts</h4>
-            <p>Get GUI, Telegram, and Windows tray alerts with smart throttling.</p>
-          </li>
-          <li>
-            <h4>Review session exports</h4>
-            <p>Audit alert history, AI recommendations, and settings snapshots.</p>
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    <section id="pricing" class="section">
-      <div class="container">
-        <div class="section-heading">
-          <p class="eyebrow">Pricing</p>
-          <h2>Flexible options for every investor.</h2>
-          <p>Start with a personalized walkthrough and choose the plan that fits.</p>
-        </div>
-        <div class="pricing-grid">
-          <article class="pricing-card">
-            <h2>Starter</h2>
-            <p class="review-author">1 Month License</p>
-            <p class="price">$19</p>
-            <p class="price-note">Ideal for first-time watchers.</p>
-            <ul>
-              <li>Watchlist monitoring</li>
-			  <li>Telegram + tray notifications</li>
-              <li>GUI alerts</li>
-              <li>Daily Investor mode</li>
-			  <li>Portfolio Tracking</li>
-            </ul>
-            <a class="btn btn-primary" href="#contact">Talk to us</a>
-          </article>
-          <article class="pricing-card featured">
-            <h2>Investor Pro</h2>
-            <p class="review-author">1 Month License</p>
-            <p class="price">$29</p>
-            <p class="price-note">Tailored alerts and AI guidance.</p>
-            <ul>
-              <li>AI Console + proposals</li>
-              <li>Premium Bot Strategies</li>
-              <li>Portfolio alerts & exports</li>
-              <li>Backtest + Research (Investor Pro only)</li>
-			  <li>AI Research Insights</li>
-            </ul>
-            <a class="btn btn-primary" href="#contact">Talk to us</a>
-          </article>
-          <article class="pricing-card">
-            <h2>Upgrades</h2>
-            <p class="review-author">Ideal for upgrading Starter Package.</p>
-            <p class="price-note">Available Upgrade Features.</p>
-            <ul>
-              <li>AI Console</li>
-              <li>Add AI on bot mode and Telegram</li>
-              <li>Telegram</li>
-              <li>Portfolio</li>
-              <li>Backtest</li>
-              <li>Research</li>
-            </ul>
-            <a class="btn btn-primary" href="#contact">Talk to us</a>
-          </article>
-          <article class="pricing-card">
-            <h3>Enterprise</h3>
-            <p class="price">Custom</p>
-            <p class="price-note">For teams that need collaboration.</p>
-            <ul>
-              <li>Shared watchlists</li>
-              <li>Custom integrations</li>
-              <li>Dedicated support</li>
-            </ul>
-            <a class="btn btn-primary" href="#contact">Talk to us</a>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section id="reviews" class="section alt">
-      <div class="container">
-        <div class="section-heading">
-          <p class="eyebrow">Reviews</p>
-          <h2>Investors who trust StockAlertBot.</h2>
-        </div>
-        <div class="review-grid">
-          <article class="review-card">
-            <p class="review-quote">“The daily digest keeps me focused on what matters. It’s like having a calm trading
-              assistant.”</p>
-            <p class="review-author">— Maya R., Swing Investor</p>
-          </article>
-          <article class="review-card">
-            <p class="review-quote">“I love the throttled alerts. I get fewer pings, but each one actually matters.”</p>
-            <p class="review-author">— Theo P., Portfolio Manager</p>
-          </article>
-          <article class="review-card">
-            <p class="review-quote">“Investor Pro’s backtest tools helped me validate a new strategy before I went
-              live.”</p>
-            <p class="review-author">— Lina C., Growth Trader</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section id="faq" class="section">
-      <div class="container">
-        <div class="section-heading">
-          <p class="eyebrow">FAQ</p>
-          <h2>Answers to common questions.</h2>
-        </div>
-        <div class="faq-grid">
-          <article>
-            <h3>Does StockAlertBot trade for me?</h3>
-            <p>No. It delivers alerts and insights so you can make the final decision.</p>
-          </article>
-          <article>
-            <h3>Can I use Telegram only?</h3>
-            <p>Yes. Alerts can be toggled per channel so you receive only what you need.</p>
-          </article>
-          <article>
-            <h3>Is there a daily digest?</h3>
-            <p>Yes. After the market closes, you get a summary of movers and alert health.</p>
-          </article>
-          <article>
-            <h3>How do I review past sessions?</h3>
-            <p>Session exports capture alerts, settings, and AI audit logs for review.</p>
-          </article>
-          <article>
-            <h3>Where do backtest and research tools live?</h3>
-            <p>They’re included with Investor Pro so you can simulate strategies and export reports.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section id="contact" class="section contact">
-      <div class="container contact-grid">
-        <div>
-          <p class="eyebrow">Let’s talk</p>
-          <h2>Ready to see StockAlertBot in action?</h2>
-          <p>Share your watchlist goals and we’ll tailor a monitoring flow for you.</p>
-          <div class="contact-cards">
-            <a class="contact-card" href="mailto:andreoucharitos@gmail.com">
-              <span>Email</span>
-              <strong>andreoucharitos@gmail.com</strong>
+<div class="hero-actions">
+<a class="btn btn-primary" href="https://github.com/tupac17-dot/StockAlertBot/releases/download/4.2.1/StockAlertBot-4.2.1.msi">
+              Download StockAlertBot (Windows MSI)
+            </a><a class="btn btn-secondary" href="mailto:andreoucharitos@gmail.com?subject=StockAlertBot%20Activation%20Key%20Request&amp;body=Hi%20Charitos%2C%0A%0AI%20downloaded%20StockAlertBot%20(Windows%20MSI)%20and%20need%20an%20activation%20key.%0A%0AName%3A%0AMarket%20(US%2FEU)%3A%0ATrading%20style%20(intraday%2Fswing)%3A%0APlatform%3A%20Windows%0A%0AThanks%21">Email for activation key</a>
+<a class="btn btn-secondary" href="https://github.com/tupac17-dot/StockAlertBot/releases/tag/4.2.1">
+              View release notes
             </a>
-            <a class="contact-card" href="https://x.com/charitosandreou" target="_blank" rel="noreferrer">
-              <span>X (Twitter)</span>
-              <strong>@charitosandreou</strong>
-            </a>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container footer-content">
-      <div>
-        <p class="brand-name">StockAlertBot</p>
-        <p class="footer-copy">Investor-ready alerts, daily digests, and AI-guided insights.</p>
-      </div>
-      <div class="footer-links">
-        <a href="mailto:andreoucharitos@gmail.com">Email</a>
-        <a href="https://x.com/charitosandreou" target="_blank" rel="noreferrer">X (Twitter)</a>
-      </div>
-    </div>
-  </footer>
+<a class="btn btn-secondary" href="#workflow">See how it works</a>
+</div>
+<p class="hero-trust">Windows installer (.msi) via GitHub Releases. <a href="https://github.com/tupac17-dot/StockAlertBot/releases/tag/4.2.1">Release 4.2.1</a>. Activation key required—email <a href="mailto:andreoucharitos@gmail.com">andreoucharitos@gmail.com</a> to activate. Not financial advice—alerts only.</p>
+<div class="hero-metrics">
+<div>
+<p class="metric-title">Signal intelligence</p>
+<p class="metric-value">Trend + structure + volume</p>
+</div>
+<div>
+<p class="metric-title">Alerts everywhere</p>
+<p class="metric-value">GUI · Telegram · Windows tray</p>
+</div>
+<div>
+<p class="metric-title">Trader modes</p>
+<p class="metric-value">Intraday · Swing · AI-tuned</p>
+</div>
+</div>
+</div>
+<div class="hero-card">
+<h2>What you get</h2>
+<ul>
+<li>Smart cooldowns to eliminate alert spam.</li>
+<li>Daily digests with movers, errors, and health counts.</li>
+<li>Portfolio alerts with sell-rule validation.</li>
+<li>AI Console for scoped strategy guidance.</li>
+</ul>
+<div class="hero-card-footer">
+<span>*AI: connect to cloud or local AI via API.</span>
+</div>
+</div>
+</div>
+</section>
+<section class="section" id="features">
+<div class="container">
+<div class="section-heading">
+<p class="eyebrow">Core capabilities</p>
+<h2>Everything you need to monitor, score, and act.</h2>
+<p>Designed to keep your watchlist organized and your alerts actionable.</p>
+</div>
+<div class="feature-grid">
+<article class="feature-card">
+<h3>Signal Engine</h3>
+<p>Multi-timeframe scoring with de-duplication and cooldown logic.</p>
+</article>
+<article class="feature-card">
+<h3>Trader Modes</h3>
+<p>Intraday (fast), Swing (balanced), or AI-tuned filtering depending on your pace.</p>
+</article>
+<article class="feature-card">
+<h3>AI Console</h3>
+<p>Ask for scoped recommendations and apply vetted proposals safely.</p>
+</article>
+<article class="feature-card">
+<h3>Portfolio Alerts</h3>
+<p>Validate profit targets, trailing stops, and risk rules with status tracking.</p>
+</article>
+<article class="feature-card">
+<h3>Telegram Summaries</h3>
+<p>Telegram summaries with movers, health metrics, and error insights.</p>
+</article>
+<article class="feature-card">
+<h3>Watchlist Controls</h3>
+<p>Import/export CSV, pause symbols, and personalize per-stock alerts.</p>
+</article>
+</div>
+</div>
+</section>
+<section class="section" id="workflow">
+<div class="container">
+<div class="section-heading">
+<p class="eyebrow">How it works</p>
+<h2>From watchlist to alert in minutes.</h2>
+<p>Quick start workflow for active traders.</p>
+</div>
+<div class="workflow-steps">
+<div class="step">
+<strong>1) Add symbols</strong>
+<p>Add symbols, set personalization, and import from CSV.</p>
+</div>
+<div class="step">
+<strong>2) Choose mode</strong>
+<p>Select Intraday, Swing, or AI-tuned modes.</p>
+</div>
+<div class="step">
+<strong>3) Get alerts</strong>
+<p>Receive GUI, Telegram, and Windows tray alerts with smart throttling.</p>
+</div>
+<div class="step">
+<strong>4) Audit &amp; improve</strong>
+<p>Review alert history, AI recommendations, and settings snapshots.</p>
+</div>
+</div>
+</div>
+</section>
+<section class="section" id="pricing">
+<div class="container">
+<div class="section-heading">
+<p class="eyebrow">Download the Windows installer, then email for an activation key to enable the app.</p>
+<h2>Download now, activate with a key.</h2>
+<p>Start with the Windows installer, then choose the plan that fits your workflow.</p>
+</div>
+<div class="pricing-grid">
+<div class="price-card">
+<h3>Starter</h3>
+<p class="price">$19</p>
+<p class="price-sub">Ideal for first-time watchers.</p>
+<ul>
+<li>Core alerts</li>
+<li>Basic watchlist controls</li>
+<li>Digest summaries</li>
+</ul>
+<div class="price-actions">
+<a class="btn btn-primary" href="https://github.com/tupac17-dot/StockAlertBot/releases/download/4.2.1/StockAlertBot-4.2.1.msi">
+                Download (Windows MSI)
+              </a>
+<a class="btn btn-secondary" href="mailto:andreoucharitos@gmail.com?subject=StockAlertBot%20Activation%20Key%20Request&amp;body=Hi%20Charitos%2C%0A%0AI%20downloaded%20StockAlertBot%20(Windows%20MSI)%20and%20need%20an%20activation%20key.%0A%0AName%3A%0AMarket%20(US%2FEU)%3A%0ATrading%20style%20(intraday%2Fswing)%3A%0APlatform%3A%20Windows%0A%0AThanks%21">Get activation key</a>
+</div>
+</div>
+<div class="price-card featured">
+<h3>Pro</h3>
+<p class="price">$29</p>
+<p class="price-sub">Tailored alerts and AI guidance.</p>
+<ul>
+<li>Advanced throttling &amp; modes</li>
+<li>AI Console support</li>
+<li>Backtest tools &amp; exports</li>
+</ul>
+<div class="price-actions">
+<a class="btn btn-primary" href="https://github.com/tupac17-dot/StockAlertBot/releases/download/4.2.1/StockAlertBot-4.2.1.msi">
+                Download (Windows MSI)
+              </a>
+<a class="btn btn-secondary" href="mailto:andreoucharitos@gmail.com?subject=StockAlertBot%20Activation%20Key%20Request&amp;body=Hi%20Charitos%2C%0A%0AI%20downloaded%20StockAlertBot%20(Windows%20MSI)%20and%20need%20an%20activation%20key.%0A%0AName%3A%0AMarket%20(US%2FEU)%3A%0ATrading%20style%20(intraday%2Fswing)%3A%0APlatform%3A%20Windows%0A%0AThanks%21">Get activation key</a>
+</div>
+</div>
+<div class="price-card">
+<h3>Custom</h3>
+<p class="price">Custom</p>
+<p class="price-sub">For teams that need collaboration.</p>
+<ul>
+<li>Collaboration workflows</li>
+<li>Custom reporting</li>
+<li>Priority support</li>
+</ul>
+<div class="price-actions">
+<a class="btn btn-primary" href="https://github.com/tupac17-dot/StockAlertBot/releases/download/4.2.1/StockAlertBot-4.2.1.msi">
+                Download (Windows MSI)
+              </a>
+<a class="btn btn-secondary" href="mailto:andreoucharitos@gmail.com?subject=StockAlertBot%20Activation%20Key%20Request&amp;body=Hi%20Charitos%2C%0A%0AI%20downloaded%20StockAlertBot%20(Windows%20MSI)%20and%20need%20an%20activation%20key.%0A%0AName%3A%0AMarket%20(US%2FEU)%3A%0ATrading%20style%20(intraday%2Fswing)%3A%0APlatform%3A%20Windows%0A%0AThanks%21">Get activation key</a>
+</div>
+</div>
+</div>
+<p class="hero-trust" style="margin-top:14px;">
+          Not financial advice. StockAlertBot provides alerts and insights; you make the final trading decisions.
+        </p>
+</div>
+</section>
+<section class="section" id="reviews">
+<div class="container">
+<div class="section-heading">
+<p class="eyebrow">Reviews</p>
+<h2>Built to reduce noise and keep you focused.</h2>
+<p>What users say about signal quality and throttled alerts.</p>
+</div>
+<div class="reviews-grid">
+<div class="review">
+<p>“The daily digest keeps me focused on what matters.”</p>
+<span>Active trader</span>
+</div>
+<div class="review">
+<p>“I love the throttled alerts. Fewer pings, each one matters.”</p>
+<span>Intraday user</span>
+</div>
+<div class="review">
+<p>“Backtest tools helped me validate a strategy before I went live.”</p>
+<span>Swing trader</span>
+</div>
+</div>
+</div>
+</section>
+<section class="section" id="faq">
+<div class="container">
+<div class="section-heading">
+<p class="eyebrow">FAQ</p>
+<h2>Common questions</h2>
+<p>Quick answers before you download.</p>
+</div>
+<div class="faq-grid">
+<div class="faq">
+<h3>Is this financial advice?</h3>
+<p>No. It delivers alerts and insights so you can make the final decision.</p>
+</div>
+<div class="faq">
+<h3>Can I control alert channels?</h3>
+<p>Yes. Alerts can be toggled per channel so you receive only what you need.</p>
+</div>
+<div class="faq">
+<h3>Do I get end-of-day summaries?</h3>
+<p>Yes. After the market closes, you get a summary of movers and alert health.</p>
+</div>
+<div class="faq">
+<h3>Can I export sessions?</h3>
+<p>Session exports capture alerts, settings, and AI audit logs for review.</p>
+</div>
+<div class="faq">
+<h3>Are backtests included?</h3>
+<p>They’re included with Investor Pro so you can simulate strategies and export reports.</p>
+</div>
+<div class="faq">
+<h3>What platforms are supported?</h3>
+<p>Windows (MSI installer). Alerts can be delivered via GUI, Telegram, and the Windows tray.</p>
+</div>
+<div class="faq"><h3>How do I activate after installing?</h3><p>Install the MSI, open the app, then email to receive an activation key. Paste the key in the activation screen to unlock features.</p></div></div>
+</div>
+</section>
+<section class="section" id="contact">
+<div class="container">
+<div class="contact-card">
+<div>
+<h2 style="margin:0 0 6px;">Let’s talk</h2>
+<p>Activation key required. Download the installer, then email me to receive your activation key.</p>
+</div>
+<div style="display:flex; gap:10px; flex-wrap:wrap;"><a class="btn btn-primary" href="mailto:andreoucharitos@gmail.com?subject=StockAlertBot%20Activation%20Key%20Request&amp;body=Hi%20Charitos%2C%0A%0AI%20downloaded%20StockAlertBot%20(Windows%20MSI)%20and%20need%20an%20activation%20key.%0A%0AName%3A%0AMarket%20(US%2FEU)%3A%0ATrading%20style%20(intraday%2Fswing)%3A%0APlatform%3A%20Windows%0A%0AThanks%21">Email me for activation</a><a class="btn btn-secondary" href="https://github.com/tupac17-dot/StockAlertBot/releases/download/4.2.1/StockAlertBot-4.2.1.msi">Download (Windows MSI)</a><a class="btn btn-secondary" href="https://github.com/tupac17-dot/StockAlertBot">View on GitHub</a></div>
+</div>
+<div class="footer">
+<p style="margin: 18px 0 0;">
+            © <span id="year"></span> StockAlertBot. Not financial advice.
+          </p>
+</div>
+</div>
+</section>
+</main>
+<script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
 </body>
-
 </html>
